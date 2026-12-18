@@ -33,6 +33,7 @@ It is one method for everything: code, an email, an ad, a post, a price, a plan.
 
 - [How to read a tree](#how-to-read-a-tree)
 - [How it works, on one idea from start to finish](#how-it-works-on-one-idea-from-start-to-finish)
+- [A real run](#a-real-run): the tree behind a cold email campaign, in four pictures
 - [More examples](#more-examples): a rename, a database move, an ad, a Reddit post, a
   win-back email, an open source release, a Friday deploy, a hire
 - [How it learns](#how-it-learns)
@@ -455,10 +456,40 @@ Of the 2 bad outcomes that really happened, the trees had foreseen 1 and missed 
 from those, 2 were prevented by an action and none was a false alarm. With two runs
 recorded it is far too early to read much into that.
 
+## A real run
+
+This one is not made up. It was run before a cold email campaign for a product called
+Blossom, to three kinds of people: creators, brands and agencies. The run was in Turkish.
+The pictures are drawn from the saved tree, with the text translated.
+
+It had five parts. Two of them got a second round: the tree stopped the opening line for
+agencies and the link at the end of the email, and both were rewritten.
+
+<p>
+  <a href="docs/cold-email/1-creators.png"><img src="docs/cold-email/1-creators.png" width="49%" alt="The tree for a cold email to creators. Good: they see why their best video stood out and reply. Bad: the address in their bio is a collab inbox and the email goes unread."></a>
+  <a href="docs/cold-email/2-brands.png"><img src="docs/cold-email/2-brands.png" width="49%" alt="The tree for a cold email to brands. Good: a comparison with a competitor is what the social media manager takes to their boss. Bad: there is no brand list, and the worst outcome is picking the wrong competitor."></a>
+</p>
+<p>
+  <a href="docs/cold-email/3-agencies.png"><img src="docs/cold-email/3-agencies.png" width="49%" alt="The tree for a cold email to agencies, in two rounds. The first opening, we save you time, is struck out. The second opens with a finding about the agency's own client."></a>
+  <a href="docs/cold-email/4-ask-and-sending.png"><img src="docs/cold-email/4-ask-and-sending.png" width="49%" alt="The trees for the ask and for sending. Ending the email with a link is struck out and replaced by one question. Under sending, the worst outcomes are a blacklisted domain and a wrong number in the finding."></a>
+</p>
+
+What the run changed before a single email went out:
+
+- The email to agencies no longer opens with "we save you time". It opens with a finding
+  about the agency's own client.
+- The email ends with one question, not with a link.
+- No more than 10 emails a day to each kind of reader, and one person per company.
+  Agencies and brands wait until the holiday week is over.
+
+The two outcomes drawn in solid red are the ones that lead the summary: the sending
+domain gets blacklisted (9, unlikely), and the number in the email is wrong (8).
+
 ## More examples
 
-Each one is here because it shows a different thing the method does. Every tree on this
-page was saved with the real script, so each one passes the rules the store checks.
+Each one is here because it shows a different thing the method does. Every tree in this
+section and in the walk-through above was saved with the real script, so each one passes
+the rules the store checks.
 
 ### A small thing stays small
 
