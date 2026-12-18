@@ -629,32 +629,66 @@ def slim_note(n):
             'hits': n['helpful_count'], 'false_alarms': n['harmful_count'], 'review_due': n['review_due']}
 
 
+def tag_closeness(note_tag, run_tag):
+    """How close the tag of a note is to the tag of a run: a pair to sort by, the
+    larger the closer, or None when the two have nothing to do with each other.
+
+      4  the same tag
+      3  a parent of the run's tag (email for email.cold); the deeper the closer
+      2  a child of it (email.cold.b2b); the shallower the closer
+      1  general: it holds for everything
+      0  another tag of the same family (email.newsletter)
+
+    A tag is a free word chosen by whoever saved the run, and two sessions tag the
+    same kind of work a little differently. A near tag is still read. It only
+    comes later in the list.
+    """
+    if note_tag == run_tag:
+        return (4, 0)
+    if note_tag == 'general':
+        return (1, 0)
+    depth = note_tag.count('.')
+    if run_tag.startswith(note_tag + '.'):
+        return (3, depth)
+    if note_tag.startswith(run_tag + '.'):
+        return (2, -depth)
+    if note_tag.split('.')[0] == run_tag.split('.')[0]:
+        return (0, 0)
+    return None
+
+
+def tags_in_use(db, limit=20):
+    """The tags that notes and runs already carry, most used first, so that a new
+    run can take the tag its kind of work already has."""
+    tags = {}
+    for kind, sql in (('notes', "SELECT domain, count(*) AS n FROM notes WHERE status <> 'retired' GROUP BY domain"),
+                      ('runs', 'SELECT domain, count(*) AS n FROM runs GROUP BY domain')):
+        for r in rows(db, sql):
+            tags.setdefault(r['domain'], {'tag': r['domain'], 'notes': 0, 'runs': 0})[kind] = r['n']
+    return sorted(tags.values(), key=lambda t: (-(t['notes'] + t['runs']), t['tag']))[:limit]
+
+
 def get_context(db, domain=None, q=None, project=None):
-    """The notes a run reads. Closeness of the tag decides first: the run's own tag,
-    then its parent tags (the longer the closer), then "general". Within a tier a
-    note of the run's project comes first, then the words of the idea rank. Words
-    alone never lift a general note over one written for this kind of work."""
+    """The notes a run reads. Closeness of the tag decides first (tag_closeness).
+    Within a tier a note of the run's project comes first, then the words of the
+    idea rank. Words alone never lift a general note over one written for this
+    kind of work."""
     d = norm_domain(domain)
     proj = fold(project) or None
     qw = sorted(set(words(q)))
 
-    def fits(n):
-        tag_ok = n['domain'] == 'general' or n['domain'] == d or d.startswith(n['domain'] + '.')
-        return tag_ok and (not n['project'] or fold(n['project']) == proj)
-
     def pick(status, limit, need_evidence):
-        found = [note_out(r) for r in rows(db, 'SELECT * FROM notes WHERE status = ?', (status,))]
-        found = [n for n in found if fits(n) and (not need_evidence or n['evidence_run_ids'])]
-        for n in found:
+        found = []
+        for r in rows(db, 'SELECT * FROM notes WHERE status = ?', (status,)):
+            n = note_out(r)
+            close = tag_closeness(n['domain'], d)
+            if close is None or (n['project'] and fold(n['project']) != proj) or (need_evidence and not n['evidence_run_ids']):
+                continue
+            n['_close'] = close
             n['_rank'] = 2 * word_hits(qw, n['title']) + word_hits(qw, ' '.join([n['body'], n['applies_when'] or ''])) if qw else 0
+            found.append(n)
         found.sort(key=lambda n: n['updated_at'], reverse=True)
-        found.sort(key=lambda n: (
-            -(2 if n['domain'] == d else 0 if n['domain'] == 'general' else 1),
-            -(0 if n['domain'] == 'general' else len(n['domain'])),
-            -(1 if n['project'] else 0),
-            -n['_rank'],
-            -n['helpful_count'],
-        ))
+        found.sort(key=lambda n: (n['_close'], 1 if n['project'] else 0, n['_rank'], n['helpful_count']), reverse=True)
         return found[:limit]
 
     active = pick('active', LIMITS['context_notes'], False)
@@ -664,6 +698,7 @@ def get_context(db, domain=None, q=None, project=None):
         'domain': d,
         'notes': [slim_note(n) for n in active],
         'candidates': [dict(slim_note(n), evidence_runs=len(n['evidence_run_ids'])) for n in candidates],
+        'tags_in_use': tags_in_use(db),
         'limits': {'max_depth': LIMITS['max_depth'], 'node_budget': LIMITS['node_budget'],
                    'serious_score': LIMITS['serious_score'], 'critical_score': LIMITS['critical_score']},
     }

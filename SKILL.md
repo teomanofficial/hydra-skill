@@ -86,8 +86,13 @@ python3 "${CLAUDE_SKILL_DIR}/hydra.py" context email.cold "Cold email to the lis
 ```
 
 When the idea belongs to a project the user keeps notes for, give its name as the third
-argument. Without it, the notes written for that project only are not returned. The answer
-lists the run's own tag first, then its parent tags, then `general`.
+argument. Without it, the notes written for that project only are not returned.
+
+The notes come closest tag first: the run's own tag, its parent tags, its child tags,
+`general`, then the other tags of the same family (`email.newsletter` for a run tagged
+`email.cold`). The answer also lists `tags_in_use`. Work of the same kind should carry the
+same tag, because notes under an unrelated tag are never read. If a tag in that list fits
+the idea as well as the one you picked, take that one and read the context again under it.
 
 `notes` are confirmed: when one fits, put the outcome it warns about in the tree and set
 `note_id` on that node. `candidates` are unconfirmed: only check whether the same pattern
@@ -307,7 +312,8 @@ JSON
 
 - Record only what the user said or what the data shows. A node nobody mentioned stays as
   it is: not known yet is a valid state.
-- `happened` and `did_not_happen` are about a node, on the live round of its part.
+- `happened` and `did_not_happen` are about a node, good or bad, on the live round of its
+  part.
 - **`did_not_happen` needs `mitigated` when the node has an action:** `true` if the action
   was taken (the risk was prevented), `false` if it was not (a false alarm). The store
   refuses the entry without it, because the two mean opposite things. An action taken late
@@ -315,9 +321,12 @@ JSON
   ask them. Do not guess evidence. A node with no action needs no flag: nothing was
   planned, so it counts as not taken.
 - `miss` is a bad outcome that happened and was not in the tree. It is the most valuable
-  thing to record. Give it a `note`, or the `note_id` of the note or candidate that step 3
-  found. Linking is what confirms a candidate: a second note about the same thing leaves
-  both of them unconfirmed.
+  thing to record. It was in the tree only if a node names it closely enough that the
+  node's action would have covered it. When in doubt it is a miss.
+- Give a miss a `note`, or the `note_id` of the note or candidate that step 3 found. A
+  note describes the miss when doing what it says would have caught it. Linking is what
+  confirms a candidate: a second note about the same thing leaves both of them
+  unconfirmed.
 - `result` is the overall result in words.
 - `severity` is how bad it really was, 1 to 10. Leave it out when the user gave no sense
   of the damage.
@@ -340,8 +349,11 @@ A note says what tends to go wrong, how likely, how bad, and what catches it. Ti
   evidence, however often it is repeated.
 - **A note is general.** It holds for every project unless `"project"` is set on the note
   itself. A note made from a miss takes the tag of its run, not the project.
+- Before adding a note, look whether one already says it (`notes all "two or three
+  words"`). If one does, tell the user and change that one.
 - A note the user dictated ("note this down") is saved with `"source": "user"` and is
-  active at once:
+  active at once. Give it the tag of the work it is about, one that is already in use when
+  one fits, or leave `domain` out when it holds for everything:
 
 ```bash
 python3 "${CLAUDE_SKILL_DIR}/hydra.py" note <<'JSON'

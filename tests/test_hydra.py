@@ -513,14 +513,32 @@ class WhatTheNotesLearn(Case):
 class WhatARunReads(Case):
     def test_reads_the_closest_notes_first(self):
         for title, fields in (('General', {}), ('Email', dict(domain='email')), ('Cold email', dict(domain='email.cold')),
+                              ('Cold email to companies', dict(domain='email.cold.b2b')), ('Newsletter', dict(domain='email.newsletter')),
                               ('Ads', dict(domain='ads')), ('Only for the shop', dict(domain='email', project='Shop'))):
             self.note(title=title, source='user', **fields)
+        # its own tag, its parents, its children, general, then the rest of the family
         plain = hydra.get_context(self.db, 'email.cold', 'a cold email to 300 people')
-        self.assertEqual([n['title'] for n in plain['notes']], ['Cold email', 'Email', 'General'])
+        self.assertEqual([n['title'] for n in plain['notes']], ['Cold email', 'Email', 'Cold email to companies', 'General', 'Newsletter'])
         shop = hydra.get_context(self.db, 'email.cold', 'a cold email to 300 people', 'shop')
-        self.assertEqual([n['title'] for n in shop['notes']], ['Cold email', 'Only for the shop', 'Email', 'General'])
+        self.assertEqual([n['title'] for n in shop['notes']],
+                         ['Cold email', 'Only for the shop', 'Email', 'Cold email to companies', 'General', 'Newsletter'])
+        # a run tagged more loosely still reads what was learned under a narrower tag, the shallower first
+        loose = hydra.get_context(self.db, 'email', 'a cold email')
+        self.assertEqual([n['title'] for n in loose['notes']], ['Email', 'Cold email', 'Newsletter', 'Cold email to companies', 'General'])
         self.assertEqual([n['title'] for n in hydra.get_context(self.db, 'general')['notes']], ['General'])
         self.assertEqual([n['title'] for n in hydra.get_context(self.db, None)['notes']], ['General'])
+        self.assertEqual([n['title'] for n in hydra.get_context(self.db, 'pricing')['notes']], ['General'])   # another family
+
+    def test_shows_the_tags_already_in_use(self):
+        self.assertEqual(hydra.get_context(self.db, 'email')['tags_in_use'], [])
+        self.note(title='One', domain='email.cold')
+        self.note(title='Two', domain='email.cold', source='user')
+        self.note(title='Three', domain='ads', source='user')
+        hydra.update_note(self.db, self.note(title='Gone', domain='legal')['id'], dict(status='retired'))
+        for tag in ('email.cold', 'email.cold', 'product'):
+            self.save([pos('a', part='P')], domain=tag)
+        self.assertEqual(hydra.get_context(self.db, 'anything')['tags_in_use'],
+                         [dict(tag='email.cold', notes=2, runs=2), dict(tag='ads', notes=1, runs=0), dict(tag='product', notes=0, runs=1)])
 
     def test_words_rank_inside_a_tier_and_never_lift_a_general_note_over_a_closer_one(self):
         self.note(title='Refund emails get forwarded to the bank', source='user')
