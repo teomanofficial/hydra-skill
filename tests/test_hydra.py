@@ -626,7 +626,7 @@ class TheScorecard(Case):
         ], resolved=True)
         text = hydra.tree_text(self.db, out['run_id'])
         lines = text.split('\n')
-        self.assertEqual(lines[0], 'Run 1   standard   general   outcome recorded')
+        self.assertEqual(lines[0], 'Run 1   standard   general   resolved')
         self.assertIn('The list   (round 1, replaced by a later round)', lines)
         self.assertIn('The list   (round 2)', lines)
         self.assertIn('\u251c\u2500 [+5 high] The list is ready   #%d' % ids['a'], lines)

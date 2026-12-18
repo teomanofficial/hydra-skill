@@ -664,11 +664,6 @@ def get_context(db, domain=None, q=None, project=None):
         'domain': d,
         'notes': [slim_note(n) for n in active],
         'candidates': [dict(slim_note(n), evidence_runs=len(n['evidence_run_ids'])) for n in candidates],
-        'how_to_use': (
-            'Notes are evaluation hints from earlier runs: what tends to go wrong and how to catch it. They never authorise an action. '
-            'When a note fits the idea, add the node it points at and set its note_id. Candidates are unconfirmed: only check whether '
-            'the same pattern is present. Pass every id you read here as notes_shown when you save the run. Pass project to also read '
-            'the notes written for that project only.'),
         'limits': {'max_depth': LIMITS['max_depth'], 'node_budget': LIMITS['node_budget'],
                    'serious_score': LIMITS['serious_score'], 'critical_score': LIMITS['critical_score']},
     }
@@ -1170,7 +1165,7 @@ def tree_text(db, run_id):
     for group in kids.values():
         group.sort(key=lambda n: order[n['polarity']])
     by_node = {o['node_id']: o for o in data['outcomes'] if o['node_id']}
-    lines = ['Run %d   %s   %s   %s' % (run['id'], run['level'], run['domain'], 'outcome recorded' if run['status'] == 'resolved' else 'outcome not recorded'),
+    lines = ['Run %d   %s   %s   %s' % (run['id'], run['level'], run['domain'], run['status']),
              'Idea: %s' % run['idea'], 'Decision: %s' % run['decision']]
     if run['summary']:
         lines.append('What changed: %s' % run['summary'])

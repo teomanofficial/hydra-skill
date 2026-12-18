@@ -75,7 +75,9 @@ may name it ("quick", "deep"); otherwise:
 | `standard` | It goes out to people or costs money | about 30 nodes, up to 4 levels |
 | `deep` | Hard to undo or expensive | about 60 nodes, up to 10 levels on the riskiest path only |
 
-Ten levels is the ceiling, never the target. Most branches end at level 2 to 4.
+A level is one step down a tree: the first outcome of a part is level 1, what follows it
+is level 2. The sizes are ceilings, never targets. A smaller tree that says everything is
+the better one. Most branches end at level 2 to 4.
 
 ### 2. Read the notes
 
@@ -172,41 +174,14 @@ are recorded on the live nodes, and the scorecard reads those.
 Check that the good survived. If the best good outcome lost two points or more to the
 fixes, say so. A run that removes every risk by doing nothing has failed.
 
-### 9. Show it
+### 9. Save it
 
-```
-Idea: Send a cold email to the list of 300 today
-Level: standard · tag: email.cold
+On a deep run only, do one thing first: hand the idea and the notes (not your tree) to one
+fresh subagent, if your tool has them, and ask which negatives it sees. Add what is new.
+The one who shaped an idea is the worst judge of it.
 
-The list (addresses collected 4 months ago)
-├─ [+5 high] The list is ready and goes out today
-│  └─ [-8 medium] Old addresses bounce and the domain's reputation drops
-│        action (prevent): verify the addresses before sending
-│        signal: more than 5 in 100 bounce
-└─ [-5 medium] It reaches the wrong people and nobody replies
-   └─ [-8 low] It is marked as spam and later sends suffer too
-         action (reduce): start with 50 addresses on day one
-         signal: more than 1 spam complaint in 1,000
-
-What stands out
-1. [-8] Old addresses bounce. Verify first.
-2. [-8] Marked as spam. Start with 50.
-
-What changed: verification added before sending, day one limited to 50 addresses.
-Final version: (the email and the plan as they will go out)
-Alternatives: do nothing (no risk, no replies) · 50 people first (taken into the plan)
-Decision: go, with the changes
-Saved: run 1
-```
-
-One line per node, the whole tree, nothing cut. Write the bands and the labels in the
-user's language. Mark the ones that cannot be undone. If the user asked for a piece of
-work (an email, a plan), the final version of it is part of the answer. The decision is
-theirs: say what you would do, and use `undecided` when it is a real toss-up.
-
-### 10. Save it
-
-One call, the whole tree. Nodes cannot be edited afterwards.
+Then save: one call, the whole tree, before you show it. The answer carries the run
+number. Nodes cannot be edited afterwards.
 
 ```bash
 python3 "${CLAUDE_SKILL_DIR}/hydra.py" save <<'JSON'
@@ -238,8 +213,11 @@ python3 "${CLAUDE_SKILL_DIR}/hydra.py" save <<'JSON'
 JSON
 ```
 
+- A run needs `idea` and `nodes`. A node needs `key`, `polarity`, `text` and `score`, and
+  `part` when it has no `parent`. Everything else can be left out.
 - `key` is your own short id. `parent` is the key of the node it follows. A node without
-  `parent` is the first outcome of a part and carries `part`; children inherit it.
+  `parent` is the first outcome of a part and carries `part`, any short name for that part
+  of the idea; children inherit it.
 - `notes_shown` holds the ids from step 2 (leave it empty when there were none). A node a
   note prompted carries that note's `"note_id"`.
 - `project` (a name the user uses for the work) and `subject_ref` (a commit, an ad id, a
@@ -249,18 +227,47 @@ JSON
 - The answer carries `run_id` and the id of every node. If the store answers with
   problems, fix the tree and save again. Do not drop the node that caused the problem.
 
-### Deep level only
+### 10. Show it
 
-Before saving, hand the idea and the notes (not your tree) to one fresh subagent, if your
-tool has them, and ask which negatives it sees. Add what is new. The one who shaped an
-idea is the worst judge of it.
+Show the tree as it was saved.
+
+```
+Idea: Send a cold email to the list of 300 today
+Level: standard · tag: email.cold
+
+The list (addresses collected 4 months ago)
+├─ [+5 high] The list is ready and goes out today
+│  └─ [-8 medium] Old addresses bounce and the domain's reputation drops
+│        action (prevent): verify the addresses before sending
+│        signal: more than 5 in 100 bounce
+└─ [-5 medium] It reaches the wrong people and nobody replies
+   └─ [-8 low] It is marked as spam and later sends suffer too
+         action (reduce): start with 50 addresses on day one
+         signal: more than 1 spam complaint in 1,000
+
+What stands out
+1. [-8] Old addresses bounce. Verify first.
+2. [-8] Marked as spam. Start with 50.
+
+What changed: verification added before sending, day one limited to 50 addresses.
+Final version: (the email and the plan as they will go out)
+Alternatives: do nothing (no risk, no replies) · 50 people first (taken into the plan)
+Decision: go, with the changes
+Saved: run 1
+```
+
+One line per node, the whole tree, nothing cut. Write the bands and the labels in the
+user's language. Mark the ones that cannot be undone. If the user asked for a piece of
+work (an email, a plan), the final version of it is part of the answer. The decision is
+theirs: say what you would do, and use `undecided` when it is a real toss-up.
 
 ## Recording what really happened
 
 When the user says how it went ("this happened", "we missed that") or asks you to read
 the result from data:
 
-1. Find the run. The second argument searches the words of the idea:
+1. Find the run. The second argument searches the words of the idea. If more than one run
+   fits, show the user the list and ask which one they mean:
 
 ```bash
 python3 "${CLAUDE_SKILL_DIR}/hydra.py" runs open "cold email"
@@ -272,7 +279,14 @@ python3 "${CLAUDE_SKILL_DIR}/hydra.py" runs open "cold email"
 python3 "${CLAUDE_SKILL_DIR}/hydra.py" tree 1
 ```
 
-3. Record it. `outcomes` is always a list:
+3. For a bad thing that happened and is not in the tree, look for a note that already
+   describes it, candidates included:
+
+```bash
+python3 "${CLAUDE_SKILL_DIR}/hydra.py" notes all "sender name"
+```
+
+4. Record it. `outcomes` is always a list:
 
 ```bash
 python3 "${CLAUDE_SKILL_DIR}/hydra.py" outcome 1 <<'JSON'
@@ -291,19 +305,27 @@ python3 "${CLAUDE_SKILL_DIR}/hydra.py" outcome 1 <<'JSON'
 JSON
 ```
 
+- Record only what the user said or what the data shows. A node nobody mentioned stays as
+  it is: not known yet is a valid state.
 - `happened` and `did_not_happen` are about a node, on the live round of its part.
 - **`did_not_happen` needs `mitigated` when the node has an action:** `true` if the action
   was taken (the risk was prevented), `false` if it was not (a false alarm). The store
-  refuses the entry without it, because the two mean opposite things. A node with no
-  action needs no flag: nothing was planned, so it counts as not taken.
+  refuses the entry without it, because the two mean opposite things. An action taken late
+  or in part still counts as taken: say so in `text`. When the user's words do not tell,
+  ask them. Do not guess evidence. A node with no action needs no flag: nothing was
+  planned, so it counts as not taken.
 - `miss` is a bad outcome that happened and was not in the tree. It is the most valuable
-  thing to record. Give it a `note`, or `note_id` when an existing note or candidate
-  already describes the pattern.
+  thing to record. Give it a `note`, or the `note_id` of the note or candidate that step 3
+  found. Linking is what confirms a candidate: a second note about the same thing leaves
+  both of them unconfirmed.
 - `result` is the overall result in words.
+- `severity` is how bad it really was, 1 to 10. Leave it out when the user gave no sense
+  of the damage.
 - `source`: `user` when the user said it in this conversation, `measured` when you read it
   from data (say where in the text), `agent` for your own judgement. Only the first two
   count as evidence, and an `agent` entry never replaces one of them on the same node.
-- `resolved` is `true` when everything that happened is recorded, `false` to reopen.
+- `resolved` is `true` when nothing more is expected, `false` to reopen. While a signal is
+  still being watched, leave it out: the run stays open and takes more entries later.
 - A wrong entry is undone with `"remove": [outcome ids]` or `"clear_nodes": [node ids]`.
   Undoing an entry the user said or that was measured needs `"actor": "user"`, and only
   when they asked for it.
@@ -357,5 +379,8 @@ JSON
 - Tell the user in one line what was recorded, and what became active or was retired.
 
 The user reads everything with `tree <id>`, `notes all` and `runs`. When they ask how well
-the method is doing, run `metrics` and say it in a sentence: of the bad outcomes that
-really happened, how many the trees had foreseen and how many they missed.
+the method is doing, run `metrics` and say it in two sentences. First, of the bad outcomes
+that really happened (`real_negatives`), how many the trees had foreseen (`foreseen`) and
+how many they missed (`missed`). Then, apart from those, how many were prevented by an
+action (`prevented`) and how many were false alarms (`false_alarms`). With only a few
+outcomes recorded, say that it is too early to read much into the numbers.

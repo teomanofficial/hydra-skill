@@ -90,13 +90,16 @@ To update it:
 git -C ~/.claude/skills/hydra pull
 ```
 
+To remove it, delete that folder. Your runs stay in `~/.hydra` until you delete that too.
+
 Hydra is a plain Agent Skill: a `SKILL.md` and one script. An agent that reads that format
 and can run `python3` can use it. It has been tested with Claude Code only.
 
 ## Use
 
 It runs only when you ask for it by name. That is on purpose. A run takes a few minutes of
-the agent's work, so you decide when an idea is worth one.
+the agent's work, so you decide when an idea is worth one. Claude Code asks before it runs
+the script, as it does for any shell command.
 
 ```
 hydra this: send a cold email to our list of 300 today
