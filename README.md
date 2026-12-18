@@ -34,8 +34,9 @@ It is one method for everything: code, an email, an ad, a post, a price, a plan.
 - [How to read a tree](#how-to-read-a-tree)
 - [How it works, on one idea from start to finish](#how-it-works-on-one-idea-from-start-to-finish)
 - [A real run](#a-real-run): the tree behind a cold email campaign, in four pictures
-- [More examples](#more-examples): a rename, a database move, an ad, a Reddit post, a
-  win-back email, an open source release, a Friday deploy, a hire
+- [More examples](#more-examples): a new feature and paid creator videos in pictures,
+  then a rename, a database move, an ad, a Reddit post, a win-back email, an open source
+  release, a Friday deploy, a hire
 - [How it learns](#how-it-learns)
 - [Install](#install) and [Use](#use)
 - [Where your data lives](#where-your-data-lives)
@@ -490,6 +491,38 @@ domain gets blacklisted (9, unlikely), and the number in the email is wrong (8).
 Each one is here because it shows a different thing the method does. Every tree in this
 section and in the walk-through above was saved with the real script, so each one passes
 the rules the store checks.
+
+### A new feature, cut to half before it is built
+
+`hydra this: build team invites this sprint, so a customer can bring colleagues into their account`
+
+<p>
+  <a href="docs/team-invites/1-what-we-build.png"><img src="docs/team-invites/1-what-we-build.png" width="49%" alt="The tree for what gets built, in two rounds. The first plan, four roles, is struck out: two weeks become six, and in the rush a missed check lets a member delete the whole account. The second plan is two roles, owner and member."></a>
+  <a href="docs/team-invites/2-bill-and-invite.png"><img src="docs/team-invites/2-bill-and-invite.png" width="49%" alt="The trees for the bill and for the invite. Bad outcomes: an owner invites ten people and finds a bill ten times what they expected, and an invite goes to a mistyped address so a stranger gets into the account. Each has a fix and a signal."></a>
+</p>
+
+The plan was four roles in one sprint. The worst outcome sat two steps down the bad side:
+the sprint runs late, and in the rush one screen misses its permission check. It cannot
+be undone, so it was acted on although it was called unlikely. The fix for the step above
+it, two roles in place of four, is what made it small enough to test every route.
+
+The second picture is the part of a feature that is not code. A seat that is paid for
+needs the new total shown before the invite goes out, and an invite link needs to stop
+working after one use.
+
+### Paying creators for videos about an app
+
+`hydra this: pay 10 creators to post videos about our app this month`
+
+<p>
+  <a href="docs/paid-creators/1-who-we-pay.png"><img src="docs/paid-creators/1-who-we-pay.png" width="49%" alt="The tree for who gets paid, in two rounds. The first plan, ten creators picked by follower count, is struck out: followers are not views, and the month's budget can be gone on ten videos that did not work. The second plan pays three creators first, picked by their usual views."></a>
+  <a href="docs/paid-creators/2-script-and-after.png"><img src="docs/paid-creators/2-script-and-after.png" width="49%" alt="The trees for what the creators say and for what happens after posting. Bad outcomes: a scripted video sounds like an advert, a creator promises something the app does not do, and the video is run as an ad the creator never agreed to. Each has a fix and a signal."></a>
+</p>
+
+Two changes came out of the first picture: who is picked, and how many are paid before
+anything is known. The second picture has the outcome nobody plans for because it sits
+behind good news: a video works, it is run as a paid ad, and the creator never agreed to
+that. One sentence in the agreement covers it.
 
 ### A small thing stays small
 
